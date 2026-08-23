@@ -47,23 +47,3 @@ For a complete, ready-to-copy project, see [The Odyssey example](examples/Final%
 ## Install
 
 After Community Directory publication, install Final Craft from **Settings → Community plugins → Browse**.
-
-For manual installation:
-
-1. Run `npm install` and `npm run build`.
-2. Create `<vault>/.obsidian/plugins/final-craft/`.
-3. Copy `main.js`, `manifest.json`, and `styles.css` into that folder.
-4. Reload Obsidian and enable **Final Craft** under **Settings -> Community plugins**.
-
-The plugin ID is permanently `final-craft`.
-
-## Development
-
-```bash
-npm install
-npm run build
-npm test
-npm run lint
-```
-
-Final Craft is under active development. PDF export uses Obsidian's desktop runtime; compilation and preview avoid desktop-only APIs.
