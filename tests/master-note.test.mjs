@@ -48,3 +48,72 @@ test('rejects an empty contact mapping', () => {
 	assert.equal(result.ok, false);
 	assert.match(result.errors.join(' '), /contact must define/);
 });
+
+test('parses local, ask, and configured PDF output policies', () => {
+	const local = parseMasterNote({
+		...validMaster,
+		pdf_output: { mode: 'local' },
+	});
+	assert.equal(local.ok, true);
+	assert.deepEqual(local.project.pdfOutput, {
+		mode: 'local',
+		onConflict: 'increment',
+	});
+
+	const ask = parseMasterNote({
+		...validMaster,
+		pdf_output: {
+			mode: 'ask',
+			folder: 'Exports/Pilot',
+			filename: '07-PE-TPOM',
+			on_conflict: 'replace',
+		},
+	});
+	assert.equal(ask.ok, true);
+	assert.deepEqual(ask.project.pdfOutput, {
+		mode: 'ask',
+		folder: 'Exports/Pilot',
+		filename: '07-PE-TPOM',
+		onConflict: 'replace',
+	});
+
+	const configured = parseMasterNote({
+		...validMaster,
+		pdf_output: {
+			mode: 'configured',
+			folder: 'Exports/Pilot',
+			filename: 'Pilot.pdf',
+			on_conflict: 'error',
+		},
+	});
+	assert.equal(configured.ok, true);
+	assert.deepEqual(configured.project.pdfOutput, {
+		mode: 'configured',
+		folder: 'Exports/Pilot',
+		filename: 'Pilot.pdf',
+		onConflict: 'error',
+	});
+});
+
+test('rejects incomplete or contradictory PDF output policies', () => {
+	const incomplete = parseMasterNote({
+		...validMaster,
+		pdf_output: { mode: 'configured', folder: 'Exports' },
+	});
+	assert.equal(incomplete.ok, false);
+	assert.match(incomplete.errors.join(' '), /requires non-empty folder and filename/);
+
+	const contradictory = parseMasterNote({
+		...validMaster,
+		pdf_output: { mode: 'local', filename: 'Pilot.pdf' },
+	});
+	assert.equal(contradictory.ok, false);
+	assert.match(contradictory.errors.join(' '), /Local pdf_output cannot define/);
+
+	const invalidConflict = parseMasterNote({
+		...validMaster,
+		pdf_output: { mode: 'ask', on_conflict: 'prompt' },
+	});
+	assert.equal(invalidConflict.ok, false);
+	assert.match(invalidConflict.errors.join(' '), /pdf_output.on_conflict/);
+});

@@ -4,11 +4,22 @@ import { exportScreenplayPdf } from '../pdf/export-pdf';
 import { openScreenplayPreview } from '../preview/screenplay-view';
 import { ErrorDetailsModal } from '../ui/error-details-modal';
 
-export async function exportScreenplayToPdf(app: App, file: TFile) {
+export async function exportScreenplayToPdf(
+	app: App,
+	file: TFile,
+	forceAsk = false,
+) {
 	try {
 		const compiled = await compileProject(app, file);
 		await openScreenplayPreview(app, compiled.document);
-		const outputPath = await exportScreenplayPdf(app, file, compiled.document);
+		const outputPath = await exportScreenplayPdf(
+			app,
+			file,
+			compiled.document,
+			compiled.pdfOutput,
+			forceAsk,
+		);
+		if (!outputPath) return;
 		new Notice('Final Craft exported PDF to ' + outputPath + (compiled.warnings.length > 0 ? ` with ${compiled.warnings.length} warning${compiled.warnings.length === 1 ? '' : 's'}.` : '.'));
 		if (compiled.warnings.length > 0) {
 			new ErrorDetailsModal(app, 'Final Craft export warnings', compiled.warnings.join('\n'), 'The PDF was exported. Review or copy these warnings.', 'Copy warnings').open();

@@ -1,7 +1,12 @@
-import { App, normalizePath, TFile } from 'obsidian';
+import { App, TFile } from 'obsidian';
 import { ScreenplayPreviewDocument } from '../preview/screenplay-view';
+import { PdfOutputOptions } from '../project/master-note';
 import { renderPrintHtml } from './print-html';
 import { addPdfMetadata } from './metadata';
+import {
+	resolvePdfOutputDestination,
+	savePdfToDestination,
+} from './output-destination';
 
 interface PrintToPdfOptions {
 	printBackground: boolean;
@@ -24,7 +29,18 @@ export async function exportScreenplayPdf(
 	app: App,
 	masterFile: TFile,
 	document: ScreenplayPreviewDocument,
+	outputOptions: PdfOutputOptions | undefined,
+	forceAsk = false,
 ) {
+	const destination = await resolvePdfOutputDestination(
+		app,
+		masterFile,
+		document.title,
+		outputOptions,
+		forceAsk,
+	);
+	if (!destination) return null;
+
 	const webview = activeDocument.createElementNS(
 		'http://www.w3.org/1999/xhtml',
 		'webview',
@@ -42,7 +58,9 @@ export async function exportScreenplayPdf(
 		await loaded;
 
 		if (typeof webview.printToPDF !== 'function') {
-			throw new Error('Electron PDF printing is unavailable in this Obsidian build.');
+			throw new Error(
+				'Electron PDF printing is unavailable in this Obsidian build.',
+			);
 		}
 
 		const data = await webview.printToPDF({
@@ -54,16 +72,11 @@ export async function exportScreenplayPdf(
 			},
 			margins: { top: 0, bottom: 0, left: 0, right: 0 },
 		});
-		const outputPath = await availableOutputPath(
-			app,
-			masterFile,
-			document.title,
-		);
 		const copy = Uint8Array.from(
 			await addPdfMetadata(Uint8Array.from(data), document.metadata),
 		);
-		await app.vault.createBinary(outputPath, copy.buffer);
-		return outputPath;
+		await savePdfToDestination(app, destination, copy.buffer);
+		return destination.path;
 	} finally {
 		webview.remove();
 	}
@@ -87,37 +100,13 @@ function waitForLoad(webview: PdfWebviewElement) {
 			'did-fail-load',
 			() => {
 				window.clearTimeout(timeout);
-				reject(new Error('Chromium could not load the screenplay for PDF export.'));
+				reject(
+					new Error(
+						'Chromium could not load the screenplay for PDF export.',
+					),
+				);
 			},
 			{ once: true },
 		);
 	});
-}
-
-async function availableOutputPath(
-	app: App,
-	masterFile: TFile,
-	title: string,
-) {
-	const directory = masterFile.parent?.path ?? '';
-	const basename = sanitizeFilename(title) || 'Screenplay';
-	let suffix = 1;
-
-	while (true) {
-		const filename =
-			basename + (suffix === 1 ? '' : ' ' + suffix) + '.pdf';
-		const path = normalizePath(directory ? directory + '/' + filename : filename);
-		if (!(await app.vault.adapter.exists(path))) return path;
-		suffix++;
-	}
-}
-
-function sanitizeFilename(value: string) {
-	return Array.from(value)
-		.filter((character) => (character.codePointAt(0) ?? 0) >= 32)
-		.join('')
-        .replace(/[<>:"/|?*]/g, '')
-        .replaceAll(String.fromCharCode(92), '')
-		.replace(/[. ]+$/g, '')
-		.trim();
 }

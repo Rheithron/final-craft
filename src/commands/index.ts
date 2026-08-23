@@ -29,4 +29,18 @@ export function registerCommands(plugin: Plugin) {
 			return canExport;
 		},
 	});
+
+	plugin.addCommand({
+		id: 'export-screenplay-pdf-as',
+		name: 'Export screenplay PDF as...',
+		checkCallback: (checking) => {
+			const activeFile = plugin.app.workspace.getActiveFile();
+			const canExport =
+				Platform.isDesktopApp && activeFile?.extension === 'md';
+			if (canExport && !checking) {
+				void exportScreenplayToPdf(plugin.app, activeFile, true);
+			}
+			return canExport;
+		},
+	});
 }

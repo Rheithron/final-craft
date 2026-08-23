@@ -35,6 +35,39 @@ The selected font must be installed on the device. Final Craft warns when it is 
 Final Craft always writes `Final Craft` as PDF Producer and sets creation and modification dates at export time.
 
 `keywords` must be a YAML list of non-empty strings. Use one meaningful phrase per item rather than splitting a phrase into isolated words. Add the contact email as another keyword if ordinary metadata readers should expose it even when they do not understand the custom XMP field.
+
+## PDF output destination
+
+The optional `pdf_output` mapping controls where desktop PDF export writes the file. All folders are vault-relative and must already exist. If `pdf_output` is omitted, Final Craft keeps the backward-compatible behavior: it saves beside the master note using the screenplay title.
+
+```yaml
+pdf_output:
+  mode: ask
+  folder: "1000_Export_PDF/Render/N.05.02.01"
+  filename: "07-PE-TPOM.pdf"
+  on_conflict: increment
+```
+
+`mode` must be one of:
+
+| Mode | Behavior |
+| --- | --- |
+| `local` | Save beside the master note as `<title>.pdf`. Do not provide `folder` or `filename`. |
+| `ask` | Open a Save As dialog. Optional `folder` and `filename` values become editable starting suggestions. |
+| `configured` | Save automatically to the required `folder` and `filename`. |
+
+`on_conflict` is optional and defaults to `increment`:
+
+| Value | Existing-file behavior |
+| --- | --- |
+| `increment` | Preserve the existing file and add ` 2`, ` 3`, and so on. |
+| `replace` | Replace the existing PDF. |
+| `error` | Stop export and report that the target already exists. |
+
+The `.pdf` extension is added when omitted. A filename cannot contain path separators or operating-system-reserved filename characters. A folder cannot be an absolute operating-system path, use backslashes, or contain `.` or `..` segments.
+
+**Final Craft: Export screenplay PDF** follows this mapping. **Final Craft: Export screenplay PDF as...** always opens the dialog, while still using configured `folder` and `filename` values as starting suggestions when available. Cancelling the dialog does not create a PDF or report an error.
+
 ## Act map
 
 Each optional `acts` key must define `start` and `end`. Every scene must use one matching `act` value, and an act cannot resume after a later act begins.

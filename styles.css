@@ -142,3 +142,9 @@
 .final-craft-error-description {
 	color: var(--text-muted);
 }
+
+.final-craft-save-error {
+	min-height: var(--line-height-normal);
+	margin-top: var(--size-2-2);
+	color: var(--text-error);
+}

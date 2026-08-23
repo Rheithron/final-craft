@@ -18,6 +18,10 @@ Copy only `main.js`, `manifest.json`, and `styles.css` to `.obsidian/plugins/fin
 5. Verify XMP `finalCraft:contactEmail` with an XMP-aware inspector.
 6. Trigger an unsupported Fountain warning and verify **Copy warnings**.
 7. Select an unavailable font and verify the fallback warning.
+8. With no `pdf_output`, confirm export saves beside the master and increments an existing filename.
+9. Set `pdf_output.mode` to `ask`; confirm the folder browser, editable filename, optional YAML suggestions, extension handling, and quiet cancellation.
+10. Set `pdf_output.mode` to `configured`; confirm the vault-relative path and the `increment`, `replace`, and `error` collision policies.
+11. Run **Final Craft: Export screenplay PDF as...** while another mode is configured and confirm it always opens the dialog.
 
 ## Mobile checks
 

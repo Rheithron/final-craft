@@ -10,10 +10,14 @@ export const FONT_VALUES = [
 	'courier-final-draft',
 	'courier-new',
 ] as const;
+export const PDF_OUTPUT_MODE_VALUES = ['local', 'ask', 'configured'] as const;
+export const PDF_CONFLICT_VALUES = ['increment', 'replace', 'error'] as const;
 
 export type Paper = (typeof PAPER_VALUES)[number];
 export type Density = (typeof DENSITY_VALUES)[number];
 export type Font = (typeof FONT_VALUES)[number];
+export type PdfOutputMode = (typeof PDF_OUTPUT_MODE_VALUES)[number];
+export type PdfConflictMode = (typeof PDF_CONFLICT_VALUES)[number];
 
 export interface ActDefinition {
 	start: string;
@@ -23,6 +27,13 @@ export interface ActDefinition {
 export interface ContactDetails {
 	name?: string;
 	email?: string;
+}
+
+export interface PdfOutputOptions {
+	mode: PdfOutputMode;
+	folder?: string;
+	filename?: string;
+	onConflict: PdfConflictMode;
 }
 
 export interface MasterProject {
@@ -36,7 +47,9 @@ export interface MasterProject {
 	subject?: string;
 	keywords: string[];
 	creator?: string;
-	language?: string;	sourceFolder: string;
+	language?: string;
+	pdfOutput?: PdfOutputOptions;
+	sourceFolder: string;
 	paper: Paper;
 	density: Density;
 	font: Font;
@@ -67,6 +80,7 @@ export function parseMasterNote(value: unknown): MasterNoteResult {
 	const contact = readContact(value.contact, errors);
 	const keywords = readStringList(value.keywords, 'keywords', errors);
 	const acts = readActs(value.acts, errors);
+	const pdfOutput = readPdfOutput(value.pdf_output, errors);
 
 	if (errors.length > 0 || !title || !sourceFolder || !paper || !density || !font) {
 		return { ok: false, errors };
@@ -94,6 +108,7 @@ export function parseMasterNote(value: unknown): MasterNoteResult {
 			...(readOptionalString(value.language)
 				? { language: readOptionalString(value.language) }
 				: {}),
+			...(pdfOutput ? { pdfOutput } : {}),
 			sourceFolder,
 			paper,
 			density,
@@ -101,6 +116,84 @@ export function parseMasterNote(value: unknown): MasterNoteResult {
 			...(acts ? { acts } : {}),
 		},
 	};
+}
+
+function readPdfOutput(value: unknown, errors: string[]) {
+	if (value === undefined) return undefined;
+	if (!isRecord(value)) {
+		errors.push('Property pdf_output must be a mapping.');
+		return undefined;
+	}
+
+	const mode = readNestedChoice(
+		value.mode,
+		'pdf_output.mode',
+		PDF_OUTPUT_MODE_VALUES,
+		errors,
+	);
+	const folder = readNestedOptionalString(
+		value,
+		'folder',
+		'pdf_output.folder',
+		errors,
+	);
+	const filename = readNestedOptionalString(
+		value,
+		'filename',
+		'pdf_output.filename',
+		errors,
+	);
+	const onConflict =
+		value.on_conflict === undefined
+			? 'increment'
+			: readNestedChoice(
+					value.on_conflict,
+					'pdf_output.on_conflict',
+					PDF_CONFLICT_VALUES,
+					errors,
+				);
+
+	if (mode === 'configured' && (!folder || !filename)) {
+		errors.push(
+			'Configured pdf_output requires non-empty folder and filename properties.',
+		);
+	}
+	if (mode === 'local' && (folder || filename)) {
+		errors.push(
+			'Local pdf_output cannot define folder or filename; use ask or configured mode.',
+		);
+	}
+	if (!mode || !onConflict) return undefined;
+
+	return {
+		mode,
+		...(folder ? { folder } : {}),
+		...(filename ? { filename } : {}),
+		onConflict,
+	};
+}
+
+function readNestedOptionalString(
+	value: Record<string, unknown>,
+	key: string,
+	label: string,
+	errors: string[],
+) {
+	if (value[key] === undefined) return undefined;
+	const result = readOptionalString(value[key]);
+	if (!result) errors.push(`Property ${label} must be a non-empty string.`);
+	return result;
+}
+
+function readNestedChoice<const T extends readonly string[]>(
+	value: unknown,
+	label: string,
+	choices: T,
+	errors: string[],
+): T[number] | undefined {
+	if (typeof value === 'string' && isChoice(value, choices)) return value;
+	errors.push(`Property ${label} must be one of: ${choices.join(', ')}.`);
+	return undefined;
 }
 
 function readStringList(value: unknown, key: string, errors: string[]) {

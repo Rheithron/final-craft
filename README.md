@@ -12,6 +12,7 @@ Final Craft compiles screenplay projects from Markdown notes inside Obsidian. Ke
 - Safe page breaks, including `(MORE)` and `(CONT'D)`
 - Optional teaser, cold-open, and act boundaries generated from the master note
 - Title page, standard PDF metadata, and embedded XMP contact email
+- Local, prompted, or configured vault destinations for PDF export
 - Copyable compile and export warnings
 - Compile and preview on desktop or mobile; PDF export on desktop
 - Local/offline operation with no telemetry
@@ -33,7 +34,7 @@ PENELOPE
 Consequences.
 ```
 
-Open a configured master note and run **Final Craft: Compile screenplay**. On desktop, run **Final Craft: Export screenplay PDF**. Both commands also appear in a Markdown file's context menu.
+Open a configured master note and run **Final Craft: Compile screenplay**. On desktop, run **Final Craft: Export screenplay PDF**, or use **Final Craft: Export screenplay PDF as...** for a one-off destination. The commands also appear in a Markdown file's context menu.
 
 For a complete, ready-to-copy project, see [The Odyssey example](examples/Final%20Craft%20Example/README.md).
 

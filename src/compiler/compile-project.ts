@@ -5,7 +5,7 @@ import { isScreenplayFontAvailable, screenplayPrimaryFont } from '../layout/font
 import { paginate } from '../layout/paginator';
 import { resolveRenderProfile } from '../layout/profiles';
 import { ScreenplayPreviewDocument } from '../preview/screenplay-view';
-import { parseMasterNote } from '../project/master-note';
+import { parseMasterNote, PdfOutputOptions } from '../project/master-note';
 import { resolveScenes } from '../project/scene-resolver';
 import { fountainWarnings, removeManualActMarkers } from './fountain-diagnostics';
 
@@ -15,6 +15,7 @@ export interface CompiledProject {
 	blockCount: number;
 	elementCount: number;
 	warnings: string[];
+	pdfOutput?: PdfOutputOptions;
 }
 
 export class FinalCraftCompileError extends Error {}
@@ -131,5 +132,8 @@ export async function compileProject(
 		blockCount,
 		elementCount: elements.length,
 		warnings,
+		...(master.project.pdfOutput
+			? { pdfOutput: master.project.pdfOutput }
+			: {}),
 	};
 }

@@ -4,6 +4,7 @@ import { exportScreenplayToPdf } from '../commands/export-screenplay-pdf';
 
 const COMPILE_MENU_TITLE = 'Final Craft: Compile screenplay';
 const EXPORT_MENU_TITLE = 'Final Craft: Export screenplay PDF';
+const EXPORT_AS_MENU_TITLE = 'Final Craft: Export screenplay PDF as...';
 
 export function registerFileMenus(plugin: Plugin) {
 	plugin.registerEvent(
@@ -25,6 +26,12 @@ export function registerFileMenus(plugin: Plugin) {
 						.setTitle(EXPORT_MENU_TITLE)
 						.setIcon('file-down')
 						.onClick(() => exportScreenplayToPdf(plugin.app, file)),
+				);
+				menu.addItem((item) =>
+					item
+						.setTitle(EXPORT_AS_MENU_TITLE)
+						.setIcon('save')
+						.onClick(() => exportScreenplayToPdf(plugin.app, file, true)),
 				);
 			}
 		}),
