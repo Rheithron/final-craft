@@ -45,7 +45,7 @@ export function renderPrintHtml(document: ScreenplayPreviewDocument) {
 					'" style="top:' +
 					topPoints.toFixed(5) +
 					'pt">' +
-					escapeHtml(line) +
+					renderInlineHtml(line, block.inlineRuns[index] ?? []) +
 					'</div>'
 				);
 			}),
@@ -80,6 +80,7 @@ export function renderPrintHtml(document: ScreenplayPreviewDocument) {
 		'pt;overflow:hidden;line-height:' +
 		profile.linePitchPoints +
 		'pt;white-space:pre}' +
+		'.inline-bold{font-weight:700}.inline-italic{font-style:italic}.inline-underline{text-decoration:underline;text-underline-offset:1pt}' +
 		'.action,.scene-heading,.shot{left:1.5in;width:6in}' +
 		'.act-start,.act-end{left:1.5in;width:6in;text-align:center}' +
 		'.act-start{text-decoration:underline;text-underline-offset:1pt}' +
@@ -96,6 +97,27 @@ export function renderPrintHtml(document: ScreenplayPreviewDocument) {
 		titlePage + pages.join('') +
 		'</body></html>'
 	);
+}
+
+function renderInlineHtml(
+	value: string,
+	runs: Array<{ start: number; length: number; styles: string[] }>,
+) {
+	const characters = Array.from(value);
+	let html = '';
+	let offset = 0;
+	for (const run of runs) {
+		html += escapeHtml(characters.slice(offset, run.start).join(''));
+		const classes = run.styles.map((style) => 'inline-' + style).join(' ');
+		html +=
+			'<span class="' +
+			classes +
+			'">' +
+			escapeHtml(characters.slice(run.start, run.start + run.length).join('')) +
+			'</span>';
+		offset = run.start + run.length;
+	}
+	return html + escapeHtml(characters.slice(offset).join(''));
 }
 
 function escapeHtml(value: string) {

@@ -1,4 +1,5 @@
 import { ScreenplayElement } from '../fountain/semantic-model';
+import { InlineRun, wrapStyledText } from '../fountain/inline-style';
 import { ResolvedRenderProfile } from './profiles';
 
 export type ScreenplayLineRole =
@@ -15,6 +16,7 @@ export type ScreenplayLineRole =
 export interface ReflowedElement {
 	element: ScreenplayElement;
 	lines: string[];
+	inlineRuns: InlineRun[][];
 	roles: ScreenplayLineRole[];
 	lineCount: number;
 }
@@ -24,6 +26,7 @@ export function reflowElement(
 	profile: ResolvedRenderProfile,
 ): ReflowedElement {
 	const lines: string[] = [];
+	const inlineRuns: InlineRun[][] = [];
 	const roles: ScreenplayLineRole[] = [];
 
 	switch (element.type) {
@@ -31,14 +34,16 @@ export function reflowElement(
 		case 'scene-heading':
 		case 'shot':
 		case 'transition': {
-			const wrapped = wrapText(element.text, profile.actionWidth);
-			lines.push(...wrapped);
+			const wrapped = wrapStyledText(element.text, profile.actionWidth);
+			lines.push(...wrapped.map((line) => line.text));
+			inlineRuns.push(...wrapped.map((line) => line.runs));
 			roles.push(...wrapped.map(() => element.type));
 			break;
 		}
 		case 'act': {
-			const wrapped = wrapText(element.text, profile.actionWidth);
-			lines.push(...wrapped);
+			const wrapped = wrapStyledText(element.text, profile.actionWidth);
+			lines.push(...wrapped.map((line) => line.text));
+			inlineRuns.push(...wrapped.map((line) => line.runs));
 			roles.push(...wrapped.map(() => `act-${element.boundary}` as const));
 			break;
 		}
@@ -47,14 +52,16 @@ export function reflowElement(
 				.map((extension) => ' (' + extension + ')')
 				.join('');
 			lines.push(element.character + extensions);
+			inlineRuns.push([]);
 			roles.push('character');
 			for (const part of element.content) {
 				const width =
 					part.type === 'parenthetical'
 						? profile.parentheticalWidth
 						: profile.dialogueWidth;
-				const wrapped = wrapText(part.text, width);
-				lines.push(...wrapped);
+				const wrapped = wrapStyledText(part.text, width);
+				lines.push(...wrapped.map((line) => line.text));
+				inlineRuns.push(...wrapped.map((line) => line.runs));
 				roles.push(...wrapped.map(() => part.type));
 			}
 			break;
@@ -63,39 +70,9 @@ export function reflowElement(
 			break;
 	}
 
-	return { element, lines, roles, lineCount: lines.length };
+	return { element, lines, inlineRuns, roles, lineCount: lines.length };
 }
 
 export function wrapText(text: string, width: number) {
-	const words = text.trim().split(/\s+/u).filter(Boolean);
-	const lines: string[] = [];
-	let line = '';
-
-	for (const word of words) {
-		for (const part of splitLongWord(word, width)) {
-			if (!line) {
-				line = part;
-			} else if (codePointLength(line) + 1 + codePointLength(part) <= width) {
-				line += ' ' + part;
-			} else {
-				lines.push(line);
-				line = part;
-			}
-		}
-	}
-	if (line) lines.push(line);
-	return lines;
-}
-
-function splitLongWord(word: string, width: number) {
-	const characters = Array.from(word);
-	const parts: string[] = [];
-	for (let index = 0; index < characters.length; index += width) {
-		parts.push(characters.slice(index, index + width).join(''));
-	}
-	return parts;
-}
-
-function codePointLength(value: string) {
-	return Array.from(value).length;
+	return wrapStyledText(text, width).map((line) => line.text);
 }

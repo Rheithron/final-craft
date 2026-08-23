@@ -9,12 +9,12 @@ const output = path.join(tmpdir(), 'final-craft-fountain-diagnostics-test.mjs');
 await build({ entryPoints: ['tests/support/pagination-api.ts'], bundle: true, format: 'esm', platform: 'node', outfile: output });
 const { fountainWarnings, parseFountain, removeManualActMarkers } = await import(pathToFileURL(output).href);
 
-test('reports unsupported Fountain constructs instead of silently accepting them', () => {
+test('reports Fountain constructs that remain unsupported', () => {
 	const source = 'ODYSSEUS^\nDinner?\n\n**LOUD**\n\n>Centered<\n\n~Song\n\n# Section\n\n= Synopsis';
 	const warnings = fountainWarnings('Scenes/001.md', source, parseFountain(source));
-	assert.equal(warnings.length, 6);
+	assert.equal(warnings.length, 5);
 	assert.match(warnings.join('\n'), /dual dialogue/);
-	assert.match(warnings.join('\n'), /bold, italic, or underline/);
+	assert.doesNotMatch(warnings.join('\n'), /bold, italic, or underline/);
 });
 
 test('removes exact manual act labels supplied by the master map', () => {

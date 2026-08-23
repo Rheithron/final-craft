@@ -44,6 +44,19 @@
 	white-space: pre;
 }
 
+.final-craft-inline-bold {
+	font-weight: 700;
+}
+
+.final-craft-inline-italic {
+	font-style: italic;
+}
+
+.final-craft-inline-underline {
+	text-decoration: underline;
+	text-underline-offset: 1pt;
+}
+
 .final-craft-action,
 .final-craft-scene-heading,
 .final-craft-shot {

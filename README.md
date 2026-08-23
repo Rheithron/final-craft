@@ -7,7 +7,7 @@ Final Craft compiles screenplay projects from Markdown notes inside Obsidian. Ke
 ## What works
 
 - Ordered scene compilation from a vault folder
-- Core Fountain screenplay elements and forced `===` page breaks
+- Core Fountain screenplay elements, inline emphasis, and forced `===` page breaks
 - Letter and A4 profiles with configurable density and Courier-family fonts
 - Safe page breaks, including `(MORE)` and `(CONT'D)`
 - Optional teaser, cold-open, and act boundaries generated from the master note

@@ -2,6 +2,7 @@ import { App, ItemView, WorkspaceLeaf } from 'obsidian';
 import { ScreenplayPage } from '../layout/paginator';
 import { screenplayFontFamily } from '../layout/fonts';
 import { ResolvedRenderProfile } from '../layout/profiles';
+import { InlineRun } from '../fountain/inline-style';
 
 export const SCREENPLAY_VIEW_TYPE = 'final-craft-screenplay-preview';
 
@@ -134,8 +135,8 @@ export class ScreenplayPreviewView extends ItemView {
 					if (!role || line === undefined) continue;
 					const lineElement = pageElement.createDiv({
 						cls: ['final-craft-line', 'final-craft-' + role],
-						text: line,
 					});
+					renderStyledText(lineElement, line, block.inlineRuns[index] ?? []);
 					lineElement.setCssProps({
 						'--final-craft-line-index': String(block.startLine - 1 + index),
 					});
@@ -143,6 +144,22 @@ export class ScreenplayPreviewView extends ItemView {
 			}
 		}
 	}
+}
+
+function renderStyledText(container: HTMLElement, text: string, runs: InlineRun[]) {
+	const characters = Array.from(text);
+	let offset = 0;
+	for (const run of runs) {
+		if (run.start > offset) {
+			container.appendText(characters.slice(offset, run.start).join(''));
+		}
+		container.createSpan({
+			cls: run.styles.map((style) => 'final-craft-inline-' + style),
+			text: characters.slice(run.start, run.start + run.length).join(''),
+		});
+		offset = run.start + run.length;
+	}
+	if (offset < characters.length) container.appendText(characters.slice(offset).join(''));
 }
 
 export async function openScreenplayPreview(

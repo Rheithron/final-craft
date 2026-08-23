@@ -1,4 +1,5 @@
 import { DialogueBlock, ScreenplayElement } from '../fountain/semantic-model';
+import { InlineRun } from '../fountain/inline-style';
 import {
 	ReflowedElement,
 	reflowElement,
@@ -10,6 +11,7 @@ export interface PageBlock {
 	type: ScreenplayElement['type'];
 	startLine: number;
 	lines: string[];
+	inlineRuns: InlineRun[][];
 	roles: ScreenplayLineRole[];
 	continued?: boolean;
 }
@@ -86,6 +88,7 @@ export function paginate(
 				currentPage(pages),
 				element.type,
 				reflowed.lines,
+				reflowed.inlineRuns,
 				reflowed.roles,
 				spacing,
 			);
@@ -138,6 +141,7 @@ function addSplittableText(
 			page,
 			reflowed.element.type,
 			reflowed.lines.slice(offset, offset + take),
+			reflowed.inlineRuns.slice(offset, offset + take),
 			reflowed.roles.slice(offset, offset + take),
 			spacing,
 			offset > 0,
@@ -158,6 +162,7 @@ function addDialogue(
 ) {
 	const sourceCue = reflowed.lines[0] ?? element.character;
 	const content = reflowed.lines.slice(1);
+	const contentRuns = reflowed.inlineRuns.slice(1);
 	const contentRoles = reflowed.roles.slice(1);
 	let offset = 0;
 	let first = true;
@@ -195,6 +200,7 @@ function addDialogue(
 				page,
 				element.type,
 				[cue, ...content.slice(offset)],
+				[[], ...contentRuns.slice(offset)],
 				['character', ...contentRoles.slice(offset)],
 				spacing,
 				!first,
@@ -208,6 +214,7 @@ function addDialogue(
 			page,
 			element.type,
 			[cue, ...content.slice(offset, offset + take), '(MORE)'],
+			[[], ...contentRuns.slice(offset, offset + take), []],
 			[
 				'character',
 				...contentRoles.slice(offset, offset + take),
@@ -227,6 +234,7 @@ function addBlock(
 	page: ScreenplayPage,
 	type: ScreenplayElement['type'],
 	lines: string[],
+	inlineRuns: InlineRun[][],
 	roles: ScreenplayLineRole[],
 	spacing: number,
 	continued = false,
@@ -236,6 +244,7 @@ function addBlock(
 		type,
 		startLine: page.usedLines + 1,
 		lines,
+		inlineRuns,
 		roles,
 		...(continued ? { continued } : {}),
 	});

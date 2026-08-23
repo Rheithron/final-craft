@@ -6,9 +6,6 @@ export function fountainWarnings(path: string, source: string, elements: Screenp
 	if (elements.some((element) => element.type === 'dialogue-block' && element.dual)) {
 		warnings.push(`${path}: dual dialogue (^) is not supported yet; dialogue will render sequentially.`);
 	}
-	if (/(^|[^\\])(?:\*\*|\*|_)(?=\S)[^\n]*?(?:\*\*|\*|_)/mu.test(source)) {
-		warnings.push(`${path}: Fountain bold, italic, or underline markup is not supported yet; markup characters may remain visible.`);
-	}
 	if (/^\s*>.+<\s*$/mu.test(source)) warnings.push(`${path}: centered text (>...<) is not supported yet.`);
 	if (/^\s*~\S/mu.test(source)) warnings.push(`${path}: Fountain lyrics (~) are not supported yet.`);
 	if (/^\s*#{1,6}\s+\S/mu.test(source)) warnings.push(`${path}: Fountain sections (#) are not rendered.`);

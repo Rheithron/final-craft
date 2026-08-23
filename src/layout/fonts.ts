@@ -22,11 +22,22 @@ export function screenplayPrimaryFont(font: Font) {
 	}
 }
 
-export async function isScreenplayFontAvailable(font: Font) {
+export interface FontAvailabilityProbe {
+	check(font: string, text?: string): boolean;
+	load(font: string, text?: string): Promise<unknown>;
+}
+
+export async function isScreenplayFontAvailable(
+	font: Font,
+	fontSet: FontAvailabilityProbe = document.fonts,
+) {
 	const name = screenplayPrimaryFont(font);
+	const declaration = `12px "${name}"`;
+	const sample = 'Final Craft screenplay font probe';
+	if (fontSet.check(declaration, sample)) return true;
 	try {
-		await new FontFace('Final Craft font probe', `local("${name}")`).load();
-		return true;
+		await fontSet.load(declaration, sample);
+		return fontSet.check(declaration, sample);
 	} catch {
 		return false;
 	}

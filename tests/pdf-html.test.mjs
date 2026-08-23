@@ -58,3 +58,23 @@ test('renders calibrated A4 page geometry', () => {
 	assert.match(html, /@page\{size:8\.267717in 11\.692913in;margin:0\}/);
 	assert.match(html, /font-family:"Courier New", "Courier Prime", monospace/);
 });
+
+test('renders Fountain emphasis without exposing markup characters', () => {
+	const profile = resolveRenderProfile('letter', 'normal', 'courier-prime');
+	const pages = paginate(
+		parseFountain('INT. ITHACA - DAY\n\n*Italic* **bold** _underlined_ ***both***.'),
+		profile,
+	);
+	const html = renderPrintHtml({
+		title: 'Emphasis test',
+		titlePage: { title: 'Emphasis test', authors: [] },
+		metadata: { title: 'Emphasis test', keywords: [] },
+		pages,
+		profile,
+	});
+	assert.match(html, /<span class="inline-italic">Italic<\/span>/);
+	assert.match(html, /<span class="inline-bold">bold<\/span>/);
+	assert.match(html, /<span class="inline-underline">underlined<\/span>/);
+	assert.match(html, /<span class="inline-bold inline-italic">both<\/span>/);
+	assert.doesNotMatch(html, /\*Italic\*|\*\*bold\*\*|_underlined_/);
+});
